@@ -1,0 +1,353 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>育兒津貼補給站 - 溫馨手繪轉盤</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- LINE LIFF SDK -->
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Fredoka One', 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle, #FCF8F2 0%, #F5EDE3 100%);
+    }
+  </style>
+</head>
+<body class="text-[#5D4037] min-h-screen flex flex-col justify-between relative overflow-hidden select-none">
+
+  <!-- 手繪風背景裝飾 -->
+  <div class="absolute inset-0 pointer-events-none opacity-20 z-0">
+    <!-- 掛旗 -->
+    <svg class="absolute top-0 left-0 w-full h-20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M-10 15 Q 120 40, 260 15 T 510 15 T 760 15 T 1010 15" stroke="#8D6E63" stroke-width="2.5" stroke-dasharray="6 4" />
+      <polygon points="40,20 60,45 80,21" fill="#FFB7B2" stroke="#8D6E63" stroke-width="1.5"/>
+      <polygon points="120,23 140,48 160,24" fill="#B5EAD7" stroke="#8D6E63" stroke-width="1.5"/>
+      <polygon points="200,24 220,49 240,24" fill="#E2F0CB" stroke="#8D6E63" stroke-width="1.5"/>
+      <polygon points="280,22 300,47 320,22" fill="#FFDAC1" stroke="#8D6E63" stroke-width="1.5"/>
+      <polygon points="360,20 380,45 400,20" fill="#C7CEEA" stroke="#8D6E63" stroke-width="1.5"/>
+    </svg>
+
+    <!-- 手繪小雲朵 -->
+    <svg class="absolute top-24 left-6 w-20 h-12" viewBox="0 0 100 60" fill="#FFF" stroke="#8D6E63" stroke-width="2.5">
+      <path d="M 20 40 A 15 15 0 0 1 35 20 A 18 18 0 0 1 70 20 A 15 15 0 0 1 85 40 A 10 10 0 0 1 75 55 L 25 55 A 10 10 0 0 1 20 40 Z" />
+    </svg>
+    <svg class="absolute top-32 right-8 w-24 h-16" viewBox="0 0 100 60" fill="#FFF" stroke="#8D6E63" stroke-width="2.5">
+      <path d="M 20 40 A 15 15 0 0 1 35 20 A 18 18 0 0 1 70 20 A 15 15 0 0 1 85 40 A 10 10 0 0 1 75 55 L 25 55 A 10 10 0 0 1 20 40 Z" />
+    </svg>
+  </div>
+
+  <!-- Header (頂部主題) -->
+  <header class="pt-6 pb-2 px-6 text-center relative z-10 flex flex-col items-center">
+    <div class="inline-block bg-[#FFFBF7] px-6 py-2 rounded-full border-2 border-[#8D6E63] shadow-sm">
+      <h1 class="text-base md:text-lg font-black tracking-wider flex items-center justify-center gap-1.5">
+        🍼 育兒津貼補給站
+      </h1>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 flex flex-col items-center justify-center relative z-10 px-4 gap-6">
+    
+    <!-- 加大且置中的手寫感標語 -->
+    <div class="text-center max-w-2xl px-4">
+      <p class="text-lg sm:text-xl md:text-2xl lg:text-3xl text-[#8D6E63] font-black tracking-wider bg-[#FFFBF7]/90 px-8 py-4 rounded-3xl border-4 border-dashed border-[#8D6E63] shadow-md leading-relaxed">
+        ✨ 手氣一轉，福氣滿滿！給新手爸媽最貼心的溫馨應援 ✨
+      </p>
+    </div>
+
+    <!-- LIFF Status Banner (Only visible when LIFF is setting up or debug) -->
+    <div id="liff-status" class="hidden text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">
+      🟢 LINE LIFF 模式已啟動
+    </div>
+
+    <!-- Wheel Frame -->
+    <div class="relative w-[320px] h-[320px] md:w-[440px] md:h-[440px] flex items-center justify-center">
+      
+      <!-- Interactive Wheel -->
+      <div id="wheel-container" class="w-full h-full cursor-pointer select-none transition-transform duration-100 ease-out filter drop-shadow-lg">
+        <!-- SVG Wheel (Dynamically Generated) -->
+      </div>
+
+      <!-- Arrow Pointer -->
+      <div class="absolute -top-2 left-1/2 transform -translate-x-1/2 z-20 filter drop-shadow">
+        <svg width="32" height="38" viewBox="0 0 32 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 38L2 10L30 10L16 38Z" fill="#FF5252" stroke="#8D6E63" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="16" cy="10" r="7" fill="#FF8A80" stroke="#8D6E63" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+    </div>
+
+    <!-- Spin Button -->
+    <div>
+      <button id="btn-spin" class="px-10 py-3.5 rounded-full text-xl font-black text-white shadow-md bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 active:scale-95 transform transition-all duration-150 border-b-4 border-amber-800">
+        🎰 點擊轉動 🎰
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Winner Modal with LINE features -->
+  <div id="modal" class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 opacity-0 pointer-events-none transition-opacity duration-300 p-4">
+    <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center transform scale-95 transition-all border-4 border-[#8D6E63] shadow-2xl relative">
+      <div class="text-5xl mb-3">👼</div>
+      <h2 class="text-xl font-black text-amber-900">恭喜獲得育兒金！</h2>
+      <div id="modal-value" class="text-4xl font-black text-rose-500 my-3 tracking-wider"></div>
+      
+      <!-- LINE Instruction Text -->
+      <p id="line-instruction" class="text-sm text-gray-500 mb-6">點選下方按鈕，一鍵將抽獎結果回傳到我們的 LINE 聊天室吧！</p>
+      
+      <div class="flex flex-col gap-2.5">
+        <!-- LINE Share Button -->
+        <button id="btn-line-share" class="w-full bg-[#06C755] hover:bg-[#05B34C] text-white font-black py-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 10.304c0-5.369-5.383-9.738-12-9.738s-12 4.369-12 9.738c0 4.814 4.269 8.845 10.031 9.613.391.084.923.258 1.058.592.122.303.08.777.039 1.083l-.171 1.027c-.052.311-.252 1.216 1.088.663 1.341-.553 7.228-4.257 9.866-7.284 2.112-2.311 3.089-4.57 3.089-6.734zm-15.353 3.491h-2.128c-.347 0-.629-.282-.629-.629v-4.125c0-.347.282-.629.629-.629s.629.282.629.629v3.496h1.5c.347 0 .629.282.629.629s-.282.63-.63.63zm3.125-.629c0 .347-.282.629-.629.629s-.629-.282-.629-.629v-4.125c0-.347.282-.629.629-.629s.629.282.629.629v4.125zm3.875 0c0 .284-.189.534-.469.61-.053.014-.108.019-.16.019-.236 0-.452-.132-.553-.346l-1.921-2.923v2.64c0 .347-.282.629-.629.629s-.629-.282-.629-.629v-4.125c0-.284.189-.533.469-.61.053-.014.108-.019.16-.019.236 0 .452.132.553.346l1.921 2.923v-2.64c0-.347.282-.629.629-.629s.629.282.629.629v4.125zm3.504-1.129h-1.5v-.868h1.5c.347 0 .629-.282.629-.629s-.282-.629-.629-.629h-1.5v-.742h1.5c.347 0 .629-.282.629-.629s-.282-.629-.629-.629h-2.129c-.347 0-.629.282-.629.629v4.125c0 .347.282.629.629.629h2.129c.347 0 .629-.282.629-.629s-.283-.629-.63-.629z"/>
+          </svg>
+          <span id="btn-line-text">傳送結果給好友</span>
+        </button>
+
+        <!-- Normal Close Button -->
+        <button id="btn-close" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-500 font-bold py-2.5 rounded-xl transition-all">
+          關閉視窗
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="py-4 text-center text-xs text-[#8D6E63]/50 relative z-10">
+    © 育兒津貼補給站 · 經典手繪轉盤
+  </footer>
+
+  <script>
+    // ----------------------------------------------------
+    // ⚙️ LIFF 設定區 (如需使用方法二，請將下方改成您的 LIFF ID)
+    // ----------------------------------------------------
+    const MY_LIFF_ID = "YOUR_LIFF_ID_HERE"; // 填入後即可啟用方法二自動發送功能
+
+    // 15 Slices config
+    const WEDGES = [
+      { label: '$3600', color: '#FFB7B2', textLight: '#5D4037' },
+      { label: '$1200', color: '#B5EAD7', textLight: '#5D4037' },
+      { label: '$1600', color: '#E2F0CB', textLight: '#5D4037' },
+      { label: '$2000', color: '#FFDAC1', textLight: '#5D4037' },
+      { label: '$1200', color: '#B5EAD7', textLight: '#5D4037' },
+      { label: '$1600', color: '#E2F0CB', textLight: '#5D4037' },
+      { label: '$3600', color: '#FFB7B2', textLight: '#5D4037' },
+      { label: '$1200', color: '#B5EAD7', textLight: '#5D4037' },
+      { label: '$2000', color: '#FFDAC1', textLight: '#5D4037' },
+      { label: '$1600', color: '#E2F0CB', textLight: '#5D4037' },
+      { label: '$1200', color: '#B5EAD7', textLight: '#5D4037' },
+      { label: '🧸 驚喜', color: '#C7CEEA', textLight: '#4A148C' },
+      { label: '$2000', color: '#FFDAC1', textLight: '#5D4037' },
+      { label: '$1600', color: '#E2F0CB', textLight: '#5D4037' },
+      { label: '$1200', color: '#B5EAD7', textLight: '#5D4037' }
+    ];
+
+    const container = document.getElementById('wheel-container');
+    let currentRotation = 0;
+    let isSpinning = false;
+    let audioCtx = null;
+    let finalWinnerResult = "";
+    let liffActive = false;
+
+    // Initialize LINE LIFF
+    async function initLiff() {
+      if (MY_LIFF_ID && MY_LIFF_ID !== "YOUR_LIFF_ID_HERE") {
+        try {
+          await liff.init({ liffId: MY_LIFF_ID });
+          liffActive = true;
+          document.getElementById('liff-status').classList.remove('hidden');
+          // Update button text if in LIFF
+          if (liff.isInClient()) {
+            document.getElementById('btn-line-text').textContent = "自動傳送結果回聊天室";
+          }
+        } catch (error) {
+          console.error("LIFF Initialization failed", error);
+        }
+      }
+    }
+
+    function playTick() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.04);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+      } catch(e){}
+    }
+
+    function generateWheel() {
+      const size = 500;
+      const cx = 250;
+      const cy = 250;
+      const r = 240;
+      const total = WEDGES.length;
+      const step = 360 / total;
+
+      let svg = `<svg id="wheel-svg" width="100%" height="100%" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">`;
+      
+      // Outer handdrawn border
+      svg += `<circle cx="${cx}" cy="${cy}" r="${r + 5}" fill="#FFFBF7" stroke="#8D6E63" stroke-width="6" stroke-dasharray="12 6" />`;
+      svg += `<circle cx="${cx}" cy="${cy}" r="${r - 2}" fill="none" stroke="#D7CCC8" stroke-width="2" />`;
+
+      // Draw slices
+      WEDGES.forEach((wedge, i) => {
+        const startDeg = i * step;
+        const endDeg = (i + 1) * step;
+        const rad1 = ((startDeg - 90) * Math.PI) / 180;
+        const rad2 = ((endDeg - 90) * Math.PI) / 180;
+
+        const x1 = cx + r * Math.cos(rad1);
+        const y1 = cy + r * Math.sin(rad1);
+        const x2 = cx + r * Math.cos(rad2);
+        const y2 = cy + r * Math.sin(rad2);
+
+        const pathData = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`;
+        svg += `<path d="${pathData}" fill="${wedge.color}" stroke="#8D6E63" stroke-width="2.5" stroke-linejoin="round" />`;
+      });
+
+      // Draw horizontal text
+      WEDGES.forEach((wedge, i) => {
+        const midDeg = i * step + step / 2;
+        const rad = ((midDeg - 90) * Math.PI) / 180;
+        const textR = 155;
+        const tx = cx + textR * Math.cos(rad);
+        const ty = cy + textR * Math.sin(rad);
+
+        svg += `
+          <text x="${tx}" y="${ty}"
+                fill="${wedge.textLight}"
+                font-size="20px"
+                font-weight="900"
+                font-family="'Fredoka One', 'Noto Sans TC', sans-serif"
+                text-anchor="middle"
+                dominant-baseline="central">
+            ${wedge.label}
+          </text>
+        `;
+      });
+
+      // Center cap
+      svg += `
+        <circle cx="${cx}" cy="${cy}" r="45" fill="#8D6E63" stroke="#FFF" stroke-width="4" />
+        <circle cx="${cx}" cy="${cy}" r="34" fill="#EFEBE9" stroke="#8D6E63" stroke-width="1.5" stroke-dasharray="4 2" />
+        <text x="${cx}" y="${cy}" font-size="24px" text-anchor="middle" dominant-baseline="central">🍼</text>
+      </svg>`;
+
+      container.innerHTML = svg;
+    }
+
+    function spin() {
+      if (isSpinning) return;
+      isSpinning = true;
+
+      const rounds = 5 + Math.floor(Math.random() * 4);
+      const degree = Math.floor(Math.random() * 360);
+      const totalTarget = currentRotation + rounds * 360 + degree;
+      const duration = 5000;
+      const start = performance.now();
+      const initialRotation = currentRotation;
+      const step = 360 / WEDGES.length;
+      let lastBound = Math.floor(initialRotation / step);
+
+      function animate(time) {
+        const elapsed = time - start;
+        if (elapsed >= duration) {
+          currentRotation = totalTarget;
+          container.style.transform = `rotate(${currentRotation}deg)`;
+          isSpinning = false;
+          showResult();
+        } else {
+          const progress = elapsed / duration;
+          const ease = 1 - Math.pow(1 - progress, 4);
+          currentRotation = initialRotation + (totalTarget - initialRotation) * ease;
+          container.style.transform = `rotate(${currentRotation}deg)`;
+
+          const currentBound = Math.floor((currentRotation + 90) / step);
+          if (currentBound !== lastBound) {
+            playTick();
+            lastBound = currentBound;
+          }
+          requestAnimationFrame(animate);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function showResult() {
+      const norm = (currentRotation % 360 + 360) % 360;
+      let angle = (270 - norm) % 360;
+      if (angle < 0) angle += 360;
+
+      const winnerIndex = Math.floor(angle / (360 / WEDGES.length));
+      const winner = WEDGES[winnerIndex];
+      finalWinnerResult = winner.label;
+
+      document.getElementById('modal-value').textContent = winner.label;
+      const modal = document.getElementById('modal');
+      modal.className = "fixed inset-0 bg-black/60 flex items-center justify-center z-50 opacity-100 transition-opacity duration-300 p-4";
+      modal.querySelector('.transform').className = "bg-white rounded-3xl p-8 max-w-sm w-full text-center transform scale-100 transition-all border-4 border-[#8D6E63] shadow-2xl relative";
+      
+      confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } });
+    }
+
+    // Handle LINE Sharing / LIFF auto sending
+    function shareToLine() {
+      const shareMessage = `我剛剛在你的【🍼 育兒津貼補給站】幸運轉盤抽到了：${finalWinnerResult}！👼✨ 太開心啦！`;
+
+      if (liffActive && liff.isInClient()) {
+        // 方法二：LIFF 自動傳送回原聊天室
+        liff.sendMessages([{
+          type: 'text',
+          text: shareMessage
+        }]).then(() => {
+          liff.closeWindow(); // 傳完自動關閉轉盤畫面
+        }).catch((err) => {
+          console.error("LIFF send message error", err);
+          // 失敗時使用方法一備用
+          fallbackLineShare(shareMessage);
+        });
+      } else {
+        // 方法一：標準 LINE 呼叫分享（免設定）
+        fallbackLineShare(shareMessage);
+      }
+    }
+
+    function fallbackLineShare(message) {
+      // 使用 LINE URL Scheme 喚起分享
+      const lineUrl = `https://line.me/R/share?text=${encodeURIComponent(message)}`;
+      window.location.href = lineUrl;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      generateWheel();
+      initLiff();
+      
+      document.getElementById('btn-spin').addEventListener('click', spin);
+      container.addEventListener('click', spin);
+      document.getElementById('btn-line-share').addEventListener('click', shareToLine);
+      
+      document.getElementById('btn-close').addEventListener('click', () => {
+        const modal = document.getElementById('modal');
+        modal.className = "fixed inset-0 bg-black/60 flex items-center justify-center z-50 opacity-0 pointer-events-none transition-opacity duration-300 p-4";
+      });
+    });
+  </script>
+</body>
+</html>
